@@ -6,6 +6,8 @@ export interface PlanetConfig {
   orbitSpeed: number
   rotationSpeed: number
   tilt: number
+  eccentricity: number
+  inclination: number
   texturePath: string
   hasRings?: boolean
   ringInner?: number
@@ -31,6 +33,8 @@ export const PLANETS: PlanetConfig[] = [
     orbitSpeed: 0.48,
     rotationSpeed: 0.12,
     tilt: 0.03,
+    eccentricity: 0.205,
+    inclination: 0.122, // ~7.0°
     texturePath: '/assets/textures/mercury/mercury.jpg',
     diameter: '4,879 km',
     distanceFromSun: '57.9 million km',
@@ -50,6 +54,8 @@ export const PLANETS: PlanetConfig[] = [
     orbitSpeed: 0.35,
     rotationSpeed: -0.08,
     tilt: 3.09,
+    eccentricity: 0.007,
+    inclination: 0.059, // ~3.4°
     texturePath: '/assets/textures/venus/venus.jpg',
     diameter: '12,104 km',
     distanceFromSun: '108.2 million km',
@@ -69,6 +75,8 @@ export const PLANETS: PlanetConfig[] = [
     orbitSpeed: 0.26,
     rotationSpeed: 0.6,
     tilt: 0.41,
+    eccentricity: 0.017,
+    inclination: 0.0,
     texturePath: '/assets/textures/earth/day.jpg',
     diameter: '12,742 km',
     distanceFromSun: '149.6 million km',
@@ -88,6 +96,8 @@ export const PLANETS: PlanetConfig[] = [
     orbitSpeed: 0.2,
     rotationSpeed: 0.55,
     tilt: 0.44,
+    eccentricity: 0.093,
+    inclination: 0.032, // ~1.85°
     texturePath: '/assets/textures/mars/mars.jpg',
     diameter: '6,779 km',
     distanceFromSun: '227.9 million km',
@@ -107,6 +117,8 @@ export const PLANETS: PlanetConfig[] = [
     orbitSpeed: 0.11,
     rotationSpeed: 1.1,
     tilt: 0.05,
+    eccentricity: 0.049,
+    inclination: 0.023,
     texturePath: '/assets/textures/jupiter/jupiter.jpg',
     diameter: '139,820 km',
     distanceFromSun: '778.5 million km',
@@ -126,6 +138,8 @@ export const PLANETS: PlanetConfig[] = [
     orbitSpeed: 0.08,
     rotationSpeed: 0.95,
     tilt: 0.47,
+    eccentricity: 0.057,
+    inclination: 0.043,
     texturePath: '/assets/textures/saturn/saturn.jpg',
     hasRings: true,
     ringInner: 2.0,
@@ -149,6 +163,8 @@ export const PLANETS: PlanetConfig[] = [
     orbitSpeed: 0.055,
     rotationSpeed: -0.7,
     tilt: 1.71,
+    eccentricity: 0.046,
+    inclination: 0.013,
     texturePath: '/assets/textures/uranus/uranus.jpg',
     diameter: '50,724 km',
     distanceFromSun: '2.87 billion km',
@@ -168,6 +184,8 @@ export const PLANETS: PlanetConfig[] = [
     orbitSpeed: 0.04,
     rotationSpeed: 0.68,
     tilt: 0.49,
+    eccentricity: 0.011,
+    inclination: 0.031,
     texturePath: '/assets/textures/neptune/neptune.jpg',
     diameter: '49,244 km',
     distanceFromSun: '4.50 billion km',

@@ -27,6 +27,8 @@ export default class Sun {
       toneMapped: false,
     })
     this.mesh = new THREE.Mesh(surfaceGeo, surfaceMat)
+    // Real Sun axial tilt (~7.25 degrees)
+    this.mesh.rotation.z = 0.1265
     this.group.add(this.mesh)
 
     // Subtle atmospheric corona
@@ -98,7 +100,7 @@ export default class Sun {
     if (!this.group.visible) return
     this.elapsedTime += delta
     this.coronaMat.uniforms.uTime.value = this.elapsedTime
-    this.mesh.rotation.y += delta * 0.035
+    this.mesh.rotation.y += delta * 0.12
   }
 
   public resize(): void {}

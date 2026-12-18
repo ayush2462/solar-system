@@ -11,7 +11,7 @@ import Nebula, { QUALITY_PRESETS, type QualityPreset } from './galaxy/Nebula'
 import CosmicDust from './galaxy/CosmicDust'
 import StarClusters from './galaxy/StarClusters'
 import Sun from './solar-system/Sun'
-import SolarSystem from './solar-system/SolarSystem'
+import SolarSystem, { type SatelliteConfig } from './solar-system/SolarSystem'
 import type { PlanetConfig } from './data/planets'
 import PostProcessing from './effects/PostProcessing'
 // ============================================
@@ -157,6 +157,9 @@ const earthCompareEl = document.querySelector<HTMLElement>('#earth-compare')
 let timeScale = 1
 let isPaused = false
 let focusedPlanet: THREE.Mesh | null = null
+let focusedObject: THREE.Object3D | null = null
+let focusedAsteroidId: number | null = null
+let focusedRadius = 1
 let isReturningToOverview = false
 const raycaster = new THREE.Raycaster()
 const pointerNdc = new THREE.Vector2()
@@ -169,10 +172,13 @@ controls.addEventListener('start', () => {
 
 function focusPlanetMesh(mesh: THREE.Mesh | null) {
     focusedPlanet = mesh
+    focusedObject = mesh
+    focusedAsteroidId = null
     if (!mesh) {
         isReturningToOverview = true
         planetInfo?.classList.add('hidden')
         earthCompareEl?.classList.add('hidden')
+        btnCompareEarth?.classList.remove('hidden')
         controls.minDistance = 6
         controls.maxDistance = 160
         dockButtons.forEach((b) => b.classList.toggle('active', b.dataset.planet === 'overview'))
@@ -185,6 +191,7 @@ function focusPlanetMesh(mesh: THREE.Mesh | null) {
 
     const name = (mesh.userData.planetName as string) || 'PLANET'
     const radius = (mesh.userData.planetRadius as number) || 1
+    focusedRadius = radius
     controls.minDistance = radius * 2.2
     controls.maxDistance = radius * 25
     dockButtons.forEach((b) => b.classList.toggle('active', b.dataset.planet === name))
@@ -208,6 +215,7 @@ function focusPlanetMesh(mesh: THREE.Mesh | null) {
             <span>Moons: ${cfg.moons}</span>
         `
         planetDescEl.textContent = cfg.description
+        btnCompareEarth?.classList.remove('hidden')
         earthCompareEl?.classList.add('hidden')
         if (earthCompareEl) {
             const sizeRatio = (cfg.radius / 0.72).toFixed(2)
@@ -217,6 +225,64 @@ function focusPlanetMesh(mesh: THREE.Mesh | null) {
                 <span>Earth Day: 24 hours</span>
             `
         }
+        planetInfo.classList.remove('hidden')
+    }
+}
+
+function focusSatellite(hitMesh: THREE.Mesh, cfg: SatelliteConfig) {
+    focusedPlanet = null
+    focusedAsteroidId = null
+    focusedObject = hitMesh.parent ?? hitMesh
+    focusedRadius = 0.45
+    isReturningToOverview = false
+    controls.minDistance = 1.2
+    controls.maxDistance = 25
+    dockButtons.forEach((b) => b.classList.remove('active'))
+
+    if (locationLabel) {
+        locationLabel.textContent = `SATELLITE / ${cfg.name.toUpperCase()}`
+    }
+    if (planetInfo && planetNameEl && planetTypeEl && planetStatsEl && planetDescEl) {
+        planetNameEl.textContent = cfg.name
+        planetTypeEl.textContent = cfg.type
+        planetStatsEl.innerHTML = `
+            <span>Operator: ${cfg.operator}</span>
+            <span>Orbit: ${cfg.orbitRegion}</span>
+            <span>Speed: ${cfg.speed}</span>
+            <span>Launched: ${cfg.launchYear}</span>
+        `
+        planetDescEl.textContent = cfg.description
+        btnCompareEarth?.classList.add('hidden')
+        earthCompareEl?.classList.add('hidden')
+        planetInfo.classList.remove('hidden')
+    }
+}
+
+function focusAsteroid(instanceId: number) {
+    focusedPlanet = null
+    focusedObject = null
+    focusedAsteroidId = instanceId
+    focusedRadius = 0.35
+    isReturningToOverview = false
+    controls.minDistance = 1.2
+    controls.maxDistance = 30
+    dockButtons.forEach((b) => b.classList.remove('active'))
+
+    if (locationLabel) {
+        locationLabel.textContent = `ASTEROID BELT / BODY #${instanceId}`
+    }
+    if (planetInfo && planetNameEl && planetTypeEl && planetStatsEl && planetDescEl) {
+        planetNameEl.textContent = `Asteroid #${instanceId}`
+        planetTypeEl.textContent = 'Main Asteroid Belt Object'
+        planetStatsEl.innerHTML = `
+            <span>Region: Between Mars & Jupiter</span>
+            <span>Distance: 2.2 – 3.2 AU</span>
+            <span>Composition: Silicate & Carbonaceous Rock</span>
+            <span>Notable Neighbors: Ceres, Vesta, Pallas</span>
+        `
+        planetDescEl.textContent = 'A rocky remnant from the early formation of the Solar System orbiting within the Main Asteroid Belt.'
+        btnCompareEarth?.classList.add('hidden')
+        earthCompareEl?.classList.add('hidden')
         planetInfo.classList.remove('hidden')
     }
 }
@@ -280,9 +346,28 @@ canvas.addEventListener('pointerup', (e) => {
     pointerNdc.y = -(e.clientY / window.innerHeight) * 2 + 1
     raycaster.setFromCamera(pointerNdc, camera)
 
-    const hits = raycaster.intersectObjects(solarSystem.getPlanetMeshes(), false)
-    if (hits.length > 0) {
-        focusPlanetMesh(hits[0].object as THREE.Mesh)
+    const satHits = raycaster.intersectObjects(solarSystem.getSatelliteMeshes(), false)
+    if (satHits.length > 0) {
+        const satMesh = satHits[0].object as THREE.Mesh
+        const satCfg = satMesh.userData.satelliteConfig as SatelliteConfig | undefined
+        if (satCfg) {
+            focusSatellite(satMesh, satCfg)
+            return
+        }
+    }
+
+    const planetHits = raycaster.intersectObjects(solarSystem.getPlanetMeshes(), false)
+    if (planetHits.length > 0) {
+        focusPlanetMesh(planetHits[0].object as THREE.Mesh)
+        return
+    }
+
+    const asteroidBelt = solarSystem.getAsteroidBelt()
+    if (asteroidBelt) {
+        const astHits = raycaster.intersectObject(asteroidBelt, false)
+        if (astHits.length > 0 && astHits[0].instanceId !== undefined) {
+            focusAsteroid(astHits[0].instanceId)
+        }
     }
 })
 
@@ -552,7 +637,7 @@ async function initializeUniverse() {
 
         if (currentMode === 'forming_galaxy') {
             formationTime += delta
-            const t = Math.min(1, formationTime / 3.0)
+            const t = Math.min(1, formationTime / 1.2)
             const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
             galaxy.setOpacity(eased * 0.35)
@@ -575,7 +660,7 @@ async function initializeUniverse() {
             }
         } else if (currentMode === 'forming_solar') {
             formationTime += delta
-            const t = Math.min(1, formationTime / 3.0)
+            const t = Math.min(1, formationTime / 1.4)
             const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
             camera.position.lerpVectors(transitionStartPos, sunCameraPos, eased)
@@ -600,11 +685,18 @@ async function initializeUniverse() {
                 }
             }
         } else if (currentMode === 'solar') {
-            if (focusedPlanet) {
-                focusedPlanet.getWorldPosition(planetWorldPos)
+            if (focusedObject) {
+                focusedObject.getWorldPosition(planetWorldPos)
                 controls.target.lerp(planetWorldPos, Math.min(1, delta * 5.0))
-                const radius = (focusedPlanet.userData.planetRadius as number) || 1
-                const desiredDist = radius * 4.5
+                const desiredDist = focusedRadius * 4.5
+                const offset = camera.position.clone().sub(controls.target)
+                if (offset.length() > desiredDist * 1.15) {
+                    offset.setLength(THREE.MathUtils.lerp(offset.length(), desiredDist, Math.min(1, delta * 3.5)))
+                    camera.position.copy(controls.target).add(offset)
+                }
+            } else if (focusedAsteroidId !== null && solarSystem.getAsteroidWorldPosition(focusedAsteroidId, planetWorldPos)) {
+                controls.target.lerp(planetWorldPos, Math.min(1, delta * 5.0))
+                const desiredDist = 2.5
                 const offset = camera.position.clone().sub(controls.target)
                 if (offset.length() > desiredDist * 1.15) {
                     offset.setLength(THREE.MathUtils.lerp(offset.length(), desiredDist, Math.min(1, delta * 3.5)))
