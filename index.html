@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta name="theme-color" content="#020308" />
+
+    <title>COSMOS | Explore the Universe</title>
+  </head>
+
+  <body>
+    <main id="app">
+      <canvas id="universe"></canvas>
+
+      <header class="header">
+        <div class="brand">COSMOS</div>
+        <div class="location">DEEP SPACE / READY TO BEGIN</div>
+      </header>
+
+      <div id="start-overlay" class="start-overlay">
+        <button type="button" id="btn-start" class="start-btn">Start Formation</button>
+      </div>
+
+      <button type="button" id="btn-overview" class="overview-btn hidden">Solar System Overview</button>
+
+      <aside id="planet-info" class="planet-info hidden" aria-label="Planet Details">
+        <div id="planet-name" class="planet-name"></div>
+        <div id="planet-type" class="planet-type"></div>
+        <div id="planet-stats" class="planet-stats"></div>
+        <p id="planet-desc" class="planet-desc"></p>
+      </aside>
+
+      <nav class="quality-switcher" aria-label="Quality Preset">
+        <button type="button" class="quality-btn" data-quality="low">Low</button>
+        <button type="button" class="quality-btn" data-quality="medium">Medium</button>
+        <button type="button" class="quality-btn" data-quality="high">High</button>
+        <button type="button" class="quality-btn active" data-quality="ultra">Ultra</button>
+      </nav>
+
+      <div id="loader" role="status">
+        Loading universe...
+      </div>
+
+      <footer class="controls">
+        Drag to rotate · Scroll to zoom
+      </footer>
+
+      <a
+        class="credits"
+        href="https://www.solarsystemscope.com/textures/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Textures by Solar System Scope
+      </a>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

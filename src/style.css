@@ -1,0 +1,356 @@
+:root {
+  --space-black: #020308;
+  --text-primary: #ffffff;
+  --text-secondary: #9caac0;
+  --accent-color: #80caff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--space-black);
+  color: var(--text-primary);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#universe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#universe:active {
+  cursor: grabbing;
+}
+
+.header {
+  position: fixed;
+  top: 30px;
+  left: 35px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 8px;
+}
+
+.location {
+  margin-top: 10px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent-color);
+}
+
+.controls {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--space-black);
+  font-size: 15px;
+  letter-spacing: 3px;
+  z-index: 100;
+  text-align: center;
+  padding: 24px;
+}
+
+#loader[hidden] {
+  display: none;
+}
+
+.credits {
+  position: fixed;
+  right: 18px;
+  bottom: 12px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-decoration: none;
+}
+
+@media (max-width: 768px) {
+  .header {
+    top: 20px;
+    left: 20px;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  .controls {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+}
+
+.mode-switcher {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(8, 12, 24, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.mode-btn:hover {
+  color: #ffffff;
+}
+
+.mode-btn.active {
+  background: rgba(120, 175, 255, 0.22);
+  color: #ffffff;
+}
+
+.quality-switcher {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(8, 12, 24, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.quality-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.quality-btn:hover {
+  color: #ffffff;
+}
+
+.quality-btn.active {
+  background: rgba(201, 76, 101, 0.28);
+  color: #ffffff;
+}
+
+.solar-panel {
+  position: fixed;
+  top: 78px;
+  left: 24px;
+  z-index: 20;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(8, 12, 24, 0.7);
+  border: 1px solid rgba(255, 180, 90, 0.25);
+  backdrop-filter: blur(10px);
+  color: #fff4e0;
+  font-size: 12px;
+  max-width: 260px;
+}
+
+.solar-panel.hidden {
+  display: none;
+}
+
+.solar-title {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  color: #ffb84d;
+}
+
+.solar-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: rgba(255, 244, 224, 0.78);
+  margin-bottom: 10px;
+}
+
+.solar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.solar-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 184, 77, 0.35);
+  background: rgba(255, 140, 40, 0.12);
+  color: #fff4e0;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.solar-btn.active {
+  background: rgba(255, 140, 40, 0.32);
+}
+
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(4, 8, 20, 0.35), rgba(1, 2, 8, 0.78));
+  transition: opacity 0.6s ease;
+}
+
+.start-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start-btn {
+  appearance: none;
+  border: 1px solid rgba(136, 180, 255, 0.45);
+  background: rgba(12, 20, 42, 0.75);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 32px rgba(104, 152, 232, 0.25);
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.start-btn:hover {
+  transform: scale(1.04);
+  background: rgba(40, 72, 130, 0.85);
+  box-shadow: 0 0 42px rgba(104, 152, 232, 0.45);
+}
+
+.overview-btn {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 20;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 12, 24, 0.72);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.overview-btn.hidden {
+  display: none;
+}
+
+.planet-info {
+  position: fixed;
+  top: 78px;
+  left: 24px;
+  z-index: 20;
+  width: 270px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(8, 12, 24, 0.78);
+  border: 1px solid rgba(136, 180, 255, 0.25);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.planet-info.hidden {
+  display: none;
+}
+
+.planet-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9bc4ff;
+}
+
+.planet-type {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 10px;
+}
+
+.planet-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 10px;
+}
+
+.planet-desc {
+  margin: 0;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+}
