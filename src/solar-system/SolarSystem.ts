@@ -1,5 +1,9 @@
 import * as THREE from 'three'
 import { PLANETS, type PlanetConfig } from '../data/planets'
+import {
+  advanceTrueAnomaly,
+  computeOrbitPosition as computeKeplerOrbitPosition,
+} from '../physics/OrbitalMotion'
 
 const ORBIT_SEGMENTS = 180
 
@@ -90,13 +94,7 @@ export default class SolarSystem {
   }
 
   private computeOrbitPosition(cfg: PlanetConfig, theta: number, out: THREE.Vector3): THREE.Vector3 {
-    const a = cfg.distance
-    const e = cfg.eccentricity
-    const r = (a * (1 - e * e)) / (1 + e * Math.cos(theta))
-    const x = r * Math.cos(theta)
-    const z = r * Math.sin(theta)
-    const y = Math.sin(theta) * r * Math.sin(cfg.inclination)
-    return out.set(x, y, z)
+    return computeKeplerOrbitPosition(cfg, theta, out)
   }
 
   private buildPlanets(): void {
@@ -365,12 +363,7 @@ export default class SolarSystem {
     for (const p of this.planets) {
       if (p.formed <= 0.01 && this.isForming) continue
 
-      const a = p.cfg.distance
-      const e = p.cfg.eccentricity
-      const r = (a * (1 - e * e)) / (1 + e * Math.cos(p.angle))
-      const keplerFactor = Math.pow(a / r, 2)
-
-      p.angle += delta * p.cfg.orbitSpeed * keplerFactor
+      p.angle = advanceTrueAnomaly(p.cfg, p.angle, delta)
       this.computeOrbitPosition(p.cfg, p.angle, tempPos)
       p.mesh.position.copy(tempPos)
       p.mesh.rotation.y += delta * p.cfg.rotationSpeed
