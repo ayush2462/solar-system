@@ -22,17 +22,46 @@
         <div class="location">DEEP SPACE / READY TO BEGIN</div>
       </header>
 
-      <div id="start-overlay" class="start-overlay">
-        <button type="button" id="btn-start" class="start-btn">Start Formation</button>
+      <div id="start-overlay" class="start-overlay hidden">
+        <div class="start-card">
+          <div class="start-kicker">INTERACTIVE DEEP-SPACE OBSERVATORY</div>
+          <h1 class="start-title">COSMOS</h1>
+          <p class="start-subtitle">Witness the formation of the Milky Way and explore all eight worlds of our Solar System.</p>
+          <button type="button" id="btn-start" class="start-btn">Start Formation</button>
+        </div>
       </div>
 
-      <button type="button" id="btn-overview" class="overview-btn hidden">Solar System Overview</button>
+      <div id="formation-progress" class="formation-progress hidden" aria-hidden="true">
+        <div id="formation-bar" class="formation-bar"></div>
+      </div>
+
+      <nav id="planet-dock" class="planet-dock hidden" aria-label="Planet Quick Jump">
+        <button type="button" class="dock-btn active" data-planet="overview">Overview</button>
+        <button type="button" class="dock-btn" data-planet="Mercury">Mercury</button>
+        <button type="button" class="dock-btn" data-planet="Venus">Venus</button>
+        <button type="button" class="dock-btn" data-planet="Earth">Earth</button>
+        <button type="button" class="dock-btn" data-planet="Mars">Mars</button>
+        <button type="button" class="dock-btn" data-planet="Jupiter">Jupiter</button>
+        <button type="button" class="dock-btn" data-planet="Saturn">Saturn</button>
+        <button type="button" class="dock-btn" data-planet="Uranus">Uranus</button>
+        <button type="button" class="dock-btn" data-planet="Neptune">Neptune</button>
+      </nav>
+
+      <div id="time-controls" class="time-controls hidden" aria-label="Orbital Time Controls">
+        <button type="button" id="btn-play-pause" class="time-btn active">Pause</button>
+        <button type="button" class="time-btn" data-speed="0.5">0.5x</button>
+        <button type="button" class="time-btn active" data-speed="1">1x</button>
+        <button type="button" class="time-btn" data-speed="5">5x</button>
+        <button type="button" class="time-btn" data-speed="20">20x</button>
+      </div>
 
       <aside id="planet-info" class="planet-info hidden" aria-label="Planet Details">
         <div id="planet-name" class="planet-name"></div>
         <div id="planet-type" class="planet-type"></div>
         <div id="planet-stats" class="planet-stats"></div>
         <p id="planet-desc" class="planet-desc"></p>
+        <button type="button" id="btn-compare-earth" class="compare-btn">Compare with Earth</button>
+        <div id="earth-compare" class="earth-compare hidden"></div>
       </aside>
 
       <nav class="quality-switcher" aria-label="Quality Preset">

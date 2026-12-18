@@ -16,6 +16,9 @@ export interface PlanetConfig {
   orbitalPeriod: string
   dayLength: string
   moons: number
+  temperature: string
+  gravity: string
+  axialTilt: string
   description: string
 }
 
@@ -34,6 +37,9 @@ export const PLANETS: PlanetConfig[] = [
     orbitalPeriod: '88 days',
     dayLength: '58.6 Earth days',
     moons: 0,
+    temperature: '167°C (avg)',
+    gravity: '3.7 m/s²',
+    axialTilt: '0.03°',
     description: 'The smallest and innermost planet in the Solar System, covered in ancient impact craters.',
   },
   {
@@ -50,6 +56,9 @@ export const PLANETS: PlanetConfig[] = [
     orbitalPeriod: '225 days',
     dayLength: '243 Earth days',
     moons: 0,
+    temperature: '464°C',
+    gravity: '8.87 m/s²',
+    axialTilt: '177.4°',
     description: 'Shrouded in thick sulfuric acid clouds with a runaway greenhouse effect, making it the hottest planet.',
   },
   {
@@ -66,6 +75,9 @@ export const PLANETS: PlanetConfig[] = [
     orbitalPeriod: '365.25 days',
     dayLength: '24 hours',
     moons: 1,
+    temperature: '15°C (avg)',
+    gravity: '9.81 m/s²',
+    axialTilt: '23.4°',
     description: 'Our home world—the only known planet with liquid surface water and life.',
   },
   {
@@ -82,6 +94,9 @@ export const PLANETS: PlanetConfig[] = [
     orbitalPeriod: '687 days',
     dayLength: '24.6 hours',
     moons: 2,
+    temperature: '-65°C (avg)',
+    gravity: '3.71 m/s²',
+    axialTilt: '25.2°',
     description: 'The Red Planet, home to Olympus Mons and Valles Marineris.',
   },
   {
@@ -98,6 +113,9 @@ export const PLANETS: PlanetConfig[] = [
     orbitalPeriod: '11.86 years',
     dayLength: '9.9 hours',
     moons: 95,
+    temperature: '-110°C',
+    gravity: '24.79 m/s²',
+    axialTilt: '3.1°',
     description: 'The largest planet in the Solar System, famous for its swirling bands and the Great Red Spot.',
   },
   {
@@ -118,6 +136,9 @@ export const PLANETS: PlanetConfig[] = [
     orbitalPeriod: '29.45 years',
     dayLength: '10.7 hours',
     moons: 146,
+    temperature: '-140°C',
+    gravity: '10.44 m/s²',
+    axialTilt: '26.7°',
     description: 'Adorned with a dazzling system of icy rings and dozens of moons including Titan.',
   },
   {
@@ -134,6 +155,9 @@ export const PLANETS: PlanetConfig[] = [
     orbitalPeriod: '84 years',
     dayLength: '17.2 hours',
     moons: 28,
+    temperature: '-195°C',
+    gravity: '8.69 m/s²',
+    axialTilt: '97.8°',
     description: 'An ice giant that rotates on its side with an extreme axial tilt of 98 degrees.',
   },
   {
@@ -150,6 +174,9 @@ export const PLANETS: PlanetConfig[] = [
     orbitalPeriod: '164.8 years',
     dayLength: '16.1 hours',
     moons: 16,
+    temperature: '-200°C',
+    gravity: '11.15 m/s²',
+    axialTilt: '28.3°',
     description: 'The farthest known major planet, swept by supersonic winds and deep-blue methane clouds.',
   },
 ]

@@ -130,46 +130,131 @@ const solarSystem = new SolarSystem(scene)
 const postProcessing = new PostProcessing(renderer, scene, camera)
 
 type ViewMode = 'idle' | 'forming_galaxy' | 'forming_solar' | 'solar'
-let currentMode: ViewMode = 'idle'
+let currentMode: ViewMode = 'forming_galaxy'
 let formationTime = 0
 let transitionStartPos = new THREE.Vector3(0, 75, 165)
 
-const sunCameraPos = new THREE.Vector3(0, 28, 68)
+const sunCameraPos = new THREE.Vector3(0, 48, 72)
 const galaxyCameraPos = new THREE.Vector3(0, 75, 165)
 const locationLabel = document.querySelector<HTMLDivElement>('.location')
 const startOverlay = document.querySelector<HTMLDivElement>('#start-overlay')
 const btnStart = document.querySelector<HTMLButtonElement>('#btn-start')
-const btnOverview = document.querySelector<HTMLButtonElement>('#btn-overview')
+const formationProgressEl = document.querySelector<HTMLElement>('#formation-progress')
+const formationBarEl = document.querySelector<HTMLElement>('#formation-bar')
+const planetDock = document.querySelector<HTMLElement>('#planet-dock')
+const dockButtons = document.querySelectorAll<HTMLButtonElement>('.dock-btn')
+const timeControls = document.querySelector<HTMLElement>('#time-controls')
+const btnPlayPause = document.querySelector<HTMLButtonElement>('#btn-play-pause')
+const speedButtons = document.querySelectorAll<HTMLButtonElement>('.time-btn[data-speed]')
 const planetInfo = document.querySelector<HTMLElement>('#planet-info')
 const planetNameEl = document.querySelector<HTMLElement>('#planet-name')
 const planetTypeEl = document.querySelector<HTMLElement>('#planet-type')
 const planetStatsEl = document.querySelector<HTMLElement>('#planet-stats')
 const planetDescEl = document.querySelector<HTMLElement>('#planet-desc')
+const btnCompareEarth = document.querySelector<HTMLButtonElement>('#btn-compare-earth')
+const earthCompareEl = document.querySelector<HTMLElement>('#earth-compare')
 
+let timeScale = 1
+let isPaused = false
 let focusedPlanet: THREE.Mesh | null = null
 const raycaster = new THREE.Raycaster()
 const pointerNdc = new THREE.Vector2()
 const planetWorldPos = new THREE.Vector3()
 const overviewTarget = new THREE.Vector3(0, 0, 0)
 
+function focusPlanetMesh(mesh: THREE.Mesh | null) {
+    focusedPlanet = mesh
+    if (!mesh) {
+        planetInfo?.classList.add('hidden')
+        earthCompareEl?.classList.add('hidden')
+        controls.minDistance = 6
+        controls.maxDistance = 160
+        dockButtons.forEach((b) => b.classList.toggle('active', b.dataset.planet === 'overview'))
+        if (locationLabel) {
+            locationLabel.textContent = 'SOLAR SYSTEM / ALL 8 PLANETS'
+        }
+        return
+    }
+
+    const name = (mesh.userData.planetName as string) || 'PLANET'
+    const radius = (mesh.userData.planetRadius as number) || 1
+    controls.minDistance = radius * 2.2
+    controls.maxDistance = radius * 25
+    dockButtons.forEach((b) => b.classList.toggle('active', b.dataset.planet === name))
+
+    if (locationLabel) {
+        locationLabel.textContent = `SOLAR SYSTEM / ${name.toUpperCase()}`
+    }
+
+    const cfg = mesh.userData.planetConfig as PlanetConfig | undefined
+    if (cfg && planetInfo && planetNameEl && planetTypeEl && planetStatsEl && planetDescEl) {
+        planetNameEl.textContent = cfg.name
+        planetTypeEl.textContent = cfg.type
+        planetStatsEl.innerHTML = `
+            <span>Diameter: ${cfg.diameter}</span>
+            <span>Distance: ${cfg.distanceFromSun}</span>
+            <span>Orbit: ${cfg.orbitalPeriod}</span>
+            <span>Day: ${cfg.dayLength}</span>
+            <span>Temp: ${cfg.temperature}</span>
+            <span>Gravity: ${cfg.gravity}</span>
+            <span>Axial Tilt: ${cfg.axialTilt}</span>
+            <span>Moons: ${cfg.moons}</span>
+        `
+        planetDescEl.textContent = cfg.description
+        earthCompareEl?.classList.add('hidden')
+        if (earthCompareEl) {
+            const sizeRatio = (cfg.radius / 0.72).toFixed(2)
+            earthCompareEl.innerHTML = `
+                <span>Size vs Earth: ${sizeRatio}x</span>
+                <span>Earth Gravity: 9.81 m/s²</span>
+                <span>Earth Day: 24 hours</span>
+            `
+        }
+        planetInfo.classList.remove('hidden')
+    }
+}
+
+btnCompareEarth?.addEventListener('click', () => {
+    earthCompareEl?.classList.toggle('hidden')
+})
+
+dockButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        if (currentMode !== 'solar') return
+        const target = btn.dataset.planet
+        if (!target || target === 'overview') {
+            focusPlanetMesh(null)
+        } else {
+            const mesh = solarSystem.getPlanetByName(target)
+            if (mesh) focusPlanetMesh(mesh)
+        }
+    })
+})
+
+btnPlayPause?.addEventListener('click', () => {
+    isPaused = !isPaused
+    btnPlayPause.textContent = isPaused ? 'Play' : 'Pause'
+    btnPlayPause.classList.toggle('active', !isPaused)
+})
+
+speedButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const s = Number(btn.dataset.speed)
+        if (!Number.isNaN(s)) {
+            timeScale = s
+            speedButtons.forEach((b) => b.classList.toggle('active', b === btn))
+        }
+    })
+})
+
 btnStart?.addEventListener('click', () => {
     if (currentMode !== 'idle') return
     startOverlay?.classList.add('hidden')
+    formationProgressEl?.classList.remove('hidden')
     currentMode = 'forming_galaxy'
     formationTime = 0
     if (locationLabel) {
         locationLabel.textContent = 'MILKY WAY / GALAXY FORMATION'
-    }
-})
-
-btnOverview?.addEventListener('click', () => {
-    focusedPlanet = null
-    btnOverview.classList.add('hidden')
-    planetInfo?.classList.add('hidden')
-    controls.minDistance = 6
-    controls.maxDistance = 160
-    if (locationLabel) {
-        locationLabel.textContent = 'SOLAR SYSTEM / ALL 8 PLANETS'
     }
 })
 
@@ -190,30 +275,7 @@ canvas.addEventListener('pointerup', (e) => {
 
     const hits = raycaster.intersectObjects(solarSystem.getPlanetMeshes(), false)
     if (hits.length > 0) {
-        const hitMesh = hits[0].object as THREE.Mesh
-        focusedPlanet = hitMesh
-        const name = (hitMesh.userData.planetName as string) || 'PLANET'
-        const radius = (hitMesh.userData.planetRadius as number) || 1
-        controls.minDistance = radius * 2.2
-        controls.maxDistance = radius * 25
-        const cfg = hitMesh.userData.planetConfig as PlanetConfig | undefined
-        if (cfg && planetInfo && planetNameEl && planetTypeEl && planetStatsEl && planetDescEl) {
-            planetNameEl.textContent = cfg.name
-            planetTypeEl.textContent = cfg.type
-            planetStatsEl.innerHTML = `
-                <span>Diameter: ${cfg.diameter}</span>
-                <span>Distance: ${cfg.distanceFromSun}</span>
-                <span>Orbit: ${cfg.orbitalPeriod}</span>
-                <span>Day: ${cfg.dayLength}</span>
-                <span>Moons: ${cfg.moons}</span>
-            `
-            planetDescEl.textContent = cfg.description
-            planetInfo.classList.remove('hidden')
-        }
-        btnOverview?.classList.remove('hidden')
-        if (locationLabel) {
-            locationLabel.textContent = `SOLAR SYSTEM / ${name.toUpperCase()}`
-        }
+        focusPlanetMesh(hits[0].object as THREE.Mesh)
     }
 })
 
@@ -477,7 +539,7 @@ async function initializeUniverse() {
         cosmicDust.update(delta)
         starClusters.update(delta)
         sun.update(delta, camera)
-        solarSystem.update(delta)
+        solarSystem.update(isPaused ? 0 : delta * timeScale)
 
         // Formation sequence & planet focus camera
 
@@ -486,10 +548,10 @@ async function initializeUniverse() {
             const t = Math.min(1, formationTime / 3.0)
             const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 
-            galaxy.setOpacity(eased * 0.55)
-            nebula.setOpacity(eased * 0.45)
-            cosmicDust.setOpacity(eased * 0.65)
-            starClusters.setOpacity(eased * 0.5)
+            galaxy.setOpacity(eased * 0.35)
+            nebula.setOpacity(eased * 0.28)
+            cosmicDust.setOpacity(eased * 0.55)
+            starClusters.setOpacity(eased * 0.35)
 
             if (t >= 1) {
                 currentMode = 'forming_solar'
@@ -497,6 +559,7 @@ async function initializeUniverse() {
                 transitionStartPos.copy(camera.position)
                 sun.setVisible(true)
                 solarSystem.setVisible(true)
+                solarSystem.startFormation()
                 controls.minDistance = 6
                 controls.maxDistance = 160
                 if (locationLabel) {
@@ -512,13 +575,19 @@ async function initializeUniverse() {
             controls.target.set(0, 0, 0)
 
             const fadeOut = 1 - eased
-            galaxy.setOpacity(fadeOut * 0.55)
-            nebula.setOpacity(fadeOut * 0.45)
-            cosmicDust.setOpacity(fadeOut * 0.65)
-            starClusters.setOpacity(fadeOut * 0.5)
+            galaxy.setOpacity(fadeOut * 0.35)
+            nebula.setOpacity(fadeOut * 0.28)
+            cosmicDust.setOpacity(fadeOut * 0.55)
+            starClusters.setOpacity(fadeOut * 0.35)
 
+            if (formationBarEl) {
+                formationBarEl.style.width = `${50 + Math.round(t * 50)}%`
+            }
             if (t >= 1) {
                 currentMode = 'solar'
+                formationProgressEl?.classList.add('hidden')
+                planetDock?.classList.remove('hidden')
+                timeControls?.classList.remove('hidden')
                 if (locationLabel) {
                     locationLabel.textContent = 'SOLAR SYSTEM / ALL 8 PLANETS'
                 }
