@@ -3,8 +3,7 @@ import { PLANETS } from '../data/planets'
 
 interface PlanetInstance {
   orbitGroup: THREE.Group
-  orbitRing: THREE.Mesh
-  orbitMat: THREE.MeshBasicMaterial
+  orbitMat: THREE.LineBasicMaterial
   mesh: THREE.Mesh
   orbitSpeed: number
   rotationSpeed: number
@@ -38,17 +37,21 @@ export default class SolarSystem {
     for (let i = 0; i < PLANETS.length; i++) {
       const cfg = PLANETS[i]
 
-      // Orbit path ring (brighter & clearer)
-      const orbitGeo = new THREE.RingGeometry(cfg.distance - 0.06, cfg.distance + 0.06, 128)
-      const orbitMat = new THREE.MeshBasicMaterial({
+      // Crisp orbital trajectory line visible from any angle
+      const segments = 160
+      const orbitPoints: THREE.Vector3[] = []
+      for (let s = 0; s < segments; s++) {
+        const theta = (s / segments) * Math.PI * 2
+        orbitPoints.push(new THREE.Vector3(Math.cos(theta) * cfg.distance, 0, Math.sin(theta) * cfg.distance))
+      }
+      const orbitGeo = new THREE.BufferGeometry().setFromPoints(orbitPoints)
+      const orbitMat = new THREE.LineBasicMaterial({
         color: 0x9bc4ff,
         transparent: true,
         opacity: 0,
-        side: THREE.DoubleSide,
         depthWrite: false,
       })
-      const orbitRing = new THREE.Mesh(orbitGeo, orbitMat)
-      orbitRing.rotation.x = -Math.PI / 2
+      const orbitRing = new THREE.LineLoop(orbitGeo, orbitMat)
       this.group.add(orbitRing)
 
       // Planet pivot group
@@ -89,7 +92,6 @@ export default class SolarSystem {
       this.group.add(orbitGroup)
       this.planets.push({
         orbitGroup,
-        orbitRing,
         orbitMat,
         mesh,
         orbitSpeed: cfg.orbitSpeed,
@@ -132,7 +134,7 @@ export default class SolarSystem {
         const eased = localT < 0.5 ? 2 * localT * localT : 1 - Math.pow(-2 * localT + 2, 2) / 2
         p.formed = eased
         p.mesh.scale.setScalar(Math.max(0.001, eased))
-        p.orbitMat.opacity = eased * 0.28
+        p.orbitMat.opacity = eased * 0.42
       }
       if (this.formationProgress >= this.planets.length * 0.75 + 1.0) {
         this.isForming = false

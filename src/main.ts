@@ -157,14 +157,20 @@ const earthCompareEl = document.querySelector<HTMLElement>('#earth-compare')
 let timeScale = 1
 let isPaused = false
 let focusedPlanet: THREE.Mesh | null = null
+let isReturningToOverview = false
 const raycaster = new THREE.Raycaster()
 const pointerNdc = new THREE.Vector2()
 const planetWorldPos = new THREE.Vector3()
 const overviewTarget = new THREE.Vector3(0, 0, 0)
 
+controls.addEventListener('start', () => {
+    isReturningToOverview = false
+})
+
 function focusPlanetMesh(mesh: THREE.Mesh | null) {
     focusedPlanet = mesh
     if (!mesh) {
+        isReturningToOverview = true
         planetInfo?.classList.add('hidden')
         earthCompareEl?.classList.add('hidden')
         controls.minDistance = 6
@@ -175,6 +181,7 @@ function focusPlanetMesh(mesh: THREE.Mesh | null) {
         }
         return
     }
+    isReturningToOverview = false
 
     const name = (mesh.userData.planetName as string) || 'PLANET'
     const radius = (mesh.userData.planetRadius as number) || 1
@@ -605,6 +612,13 @@ async function initializeUniverse() {
                 }
             } else {
                 controls.target.lerp(overviewTarget, Math.min(1, delta * 3.0))
+                if (isReturningToOverview) {
+                    camera.position.lerp(sunCameraPos, Math.min(1, delta * 3.0))
+                    if (camera.position.distanceTo(sunCameraPos) < 0.35) {
+                        camera.position.copy(sunCameraPos)
+                        isReturningToOverview = false
+                    }
+                }
             }
         }
 
