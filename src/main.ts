@@ -12,6 +12,7 @@ import CosmicDust from './galaxy/CosmicDust'
 import StarClusters from './galaxy/StarClusters'
 import Sun from './solar-system/Sun'
 import SolarSystem, { type SatelliteConfig } from './solar-system/SolarSystem'
+import { SimulationTime } from './physics/SimulationTime'
 import type { PlanetConfig } from './data/planets'
 import PostProcessing from './effects/PostProcessing'
 // ============================================
@@ -127,6 +128,36 @@ starClusters.setOpacity(0)
 const sun = new Sun(scene)
 sun.setVisible(false)
 const solarSystem = new SolarSystem(scene)
+const simTime = new SimulationTime()
+
+const TOUR_STOPS = [
+  { target: 'overview', title: 'The Solar System', body: 'Eight planets orbit the Sun along elliptical paths. Inner rocky planets orbit fast; outer giants orbit slowly.' },
+  { target: 'Sun', title: 'The Sun (Our Star)', body: 'Contains 99.86% of the Solar System’s mass. Its gravity holds all planets, moons, and comets in orbit.' },
+  { target: 'Mercury', title: 'Mercury — Closest & Fastest', body: 'Orbits the Sun in just 88 Earth days! With almost no atmosphere, it swings from 430°C by day to -180°C at night.' },
+  { target: 'Venus', title: 'Venus — Hottest Planet', body: 'Spins backwards compared to most planets, and its thick CO₂ clouds trap heat in a runaway greenhouse effect.' },
+  { target: 'Earth', title: 'Earth — Our Home', body: 'Its 23.4° axial tilt gives us seasons, and its distance from the Sun keeps water liquid on the surface.' },
+  { target: 'Mars', title: 'Mars — The Red Planet', body: 'Iron oxide (rust) in its soil gives Mars its red color. It has the tallest volcano in the Solar System: Olympus Mons.' },
+  { target: 'Jupiter', title: 'Jupiter — Giant Protector', body: 'The largest planet! A day on Jupiter lasts under 10 hours, and its Great Red Spot is a storm bigger than Earth.' },
+  { target: 'Saturn', title: 'Saturn — Ringed Beauty', body: 'Its dazzling rings are made of billions of pieces of ice and rock. Saturn is so light it would float in water!' },
+  { target: 'Uranus', title: 'Uranus — Sideways Ice Giant', body: 'Tilted 98° on its side, Uranus rolls around the Sun like a ball, causing 42-year-long seasons.' },
+  { target: 'Neptune', title: 'Neptune — Windy & Distant', body: 'Takes 165 Earth years to orbit the Sun once, with supersonic winds reaching 2,100 km/h.' },
+]
+let tourIndex = 0
+const tourTitleEl = document.getElementById('tour-title')
+const tourBodyEl = document.getElementById('tour-body')
+const simYearsEl = document.getElementById('sim-years')
+
+function goToTourStop(idx: number): void {
+  tourIndex = (idx + TOUR_STOPS.length) % TOUR_STOPS.length
+  const stop = TOUR_STOPS[tourIndex]
+  if (tourTitleEl) tourTitleEl.textContent = stop.title
+  if (tourBodyEl) tourBodyEl.textContent = stop.body
+  const pill = document.querySelector<HTMLButtonElement>(`.planet-pill[data-target="${stop.target}"]`)
+  pill?.click()
+}
+
+document.getElementById('tour-prev')?.addEventListener('click', () => goToTourStop(tourIndex - 1))
+document.getElementById('tour-next')?.addEventListener('click', () => goToTourStop(tourIndex + 1))
 const postProcessing = new PostProcessing(renderer, scene, camera)
 
 type ViewMode = 'idle' | 'forming_galaxy' | 'forming_solar' | 'solar'
@@ -631,7 +662,11 @@ async function initializeUniverse() {
         cosmicDust.update(delta)
         starClusters.update(delta)
         sun.update(delta, camera)
-        solarSystem.update(isPaused ? 0 : delta * timeScale)
+        const simDelta = simTime.step(isPaused ? 0 : delta * timeScale)
+        solarSystem.update(simDelta)
+        if (simYearsEl) {
+          simYearsEl.textContent = `${simTime.earthYears.toFixed(2)} Earth yrs`
+        }
 
         // Formation sequence & planet focus camera
 

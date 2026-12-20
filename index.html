@@ -75,6 +75,19 @@
         Loading universe...
       </div>
 
+      <div id="classroom-tour" style="position:fixed;bottom:56px;left:20px;z-index:20;max-width:340px;background:rgba(10,14,26,0.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:12px 14px;color:#e8eefc;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <strong style="font-size:13px;letter-spacing:0.04em;color:#8ec5ff;">CLASSROOM TOUR</strong>
+          <span id="sim-years" style="font-size:11px;color:#9fb0d1;">0.00 Earth yrs</span>
+        </div>
+        <div id="tour-title" style="font-weight:600;font-size:14px;margin-bottom:4px;">The Solar System</div>
+        <div id="tour-body" style="color:#c7d3ea;margin-bottom:10px;">Click Next to take a guided tour of the Sun and all 8 planets!</div>
+        <div style="display:flex;gap:8px;">
+          <button id="tour-prev" type="button" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#fff;cursor:pointer;">← Prev</button>
+          <button id="tour-next" type="button" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid rgba(142,197,255,0.45);background:rgba(74,144,226,0.28);color:#fff;cursor:pointer;">Next →</button>
+        </div>
+      </div>
+
       <footer class="controls">
         Drag to rotate · Scroll to zoom
       </footer>

@@ -4,6 +4,8 @@ import {
   advanceTrueAnomaly,
   computeOrbitPosition as computeKeplerOrbitPosition,
 } from '../physics/OrbitalMotion'
+import { Comet } from './Comet'
+import { createAtmosphereMesh } from '../effects/Atmosphere'
 
 const ORBIT_SEGMENTS = 180
 
@@ -76,12 +78,15 @@ export default class SolarSystem {
   private isForming = false
   private readonly textureLoader = new THREE.TextureLoader()
 
+  private readonly comet = new Comet()
+
   constructor(scene: THREE.Scene) {
     this.scene = scene
     this.group = new THREE.Group()
     this.group.visible = false
 
     this.buildPlanets()
+    this.group.add(this.comet.group)
     this.buildAsteroidBelt()
     this.buildSatellites()
     this.scene.add(this.group)
@@ -120,6 +125,14 @@ export default class SolarSystem {
       mesh.userData.planetName = cfg.name
       mesh.userData.planetRadius = cfg.radius
       mesh.userData.planetConfig = cfg
+      if (cfg.name === 'Earth') {
+        mesh.add(createAtmosphereMesh(cfg.radius, 0x4da6ff, 0.65))
+      } else if (cfg.name === 'Venus') {
+        mesh.add(createAtmosphereMesh(cfg.radius, 0xffcc88, 0.45))
+      } else if (cfg.name === 'Mars') {
+        mesh.add(createAtmosphereMesh(cfg.radius, 0xff7744, 0.3))
+      }
+
       this.group.add(mesh)
 
       // Individual moons for this planet
@@ -293,6 +306,8 @@ export default class SolarSystem {
   public startFormation(): void {
     this.isForming = true
     this.formationProgress = 0
+    this.comet.update(delta)
+
     for (const p of this.planets) {
       p.formed = 0
       p.mesh.scale.setScalar(0.001)
@@ -360,6 +375,8 @@ export default class SolarSystem {
     }
 
     const tempPos = new THREE.Vector3()
+    this.comet.update(delta)
+
     for (const p of this.planets) {
       if (p.formed <= 0.01 && this.isForming) continue
 
